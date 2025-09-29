@@ -6,25 +6,34 @@ import (
 	"github.com/gocolly/colly"
 )
 
-// main() contains code adapted from example found in Colly's docs:
-// http://go-colly.org/docs/examples/basic/
+// CarReview stores the scraped data
+type CarReview struct {
+	Review string
+}
+
 func main() {
 	// Instantiate default collector
 	c := colly.NewCollector()
 
-	// On every a element which has href attribute call callback
-	c.OnHTML("a[href]", func(e *colly.HTMLElement) {
-                link := e.Attr("href")
+	// Struct to hold the scraped data
+	var review CarReview
 
-		// Print link
-                fmt.Printf("Link found: %q -> %s\n", e.Text, link)
+	// Scrape the review sentence
+	c.OnHTML("#primary_list_best_compact_cars > div > div > div.css-olyy4 > div > div > div > p", func(e *colly.HTMLElement) {
+		review.Review = e.Text
+		fmt.Println("Review found:", review.Review)
 	})
 
-	// Before making a request print "Visiting ..."
+	// Before making a request
 	c.OnRequest(func(r *colly.Request) {
 		fmt.Println("Visiting", r.URL.String())
 	})
 
-	// Start scraping on https://hackerspaces.org
-	c.Visit("https://hackerspaces.org/")
-}
+	// After scraping
+	c.OnScraped(func(r *colly.Response) {
+		fmt.Printf("\nCar Review Struct:\nReview: %s\n", review.Review)
+	})
+
+	// Start scraping the KBB cars page
+	c.Visit("https://www.kbb.com/cars/")
+} // <- Make sure this closing brace is present
